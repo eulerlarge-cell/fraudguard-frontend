@@ -1,0 +1,119 @@
+import { useState, useEffect } from 'react'
+import StatCard from '../components/StatCard'
+import Table from '../components/Table'
+import client from '../api/client'
+
+export default function Dashboard() {
+  const [stats,  setStats]  = useState(null)
+  const [recent, setRecent] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => { load() }, [])
+
+  async function load() {
+    setLoading(true)
+    try {
+      const [s, r] = await Promise.all([
+        client.get('/api/v1/fraud/stats'),
+        client.get('/api/v1/fraud/all?limit=10&page=1'),
+      ])
+      setStats(s)
+      setRecent(r.data || [])
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const getCount = (reason) => {
+    if (!stats?.byReason) return 0
+    return parseInt(stats.byReason.find(b => b.reason === reason)?.count || 0)
+  }
+
+  const vel   = getCount('HIGH_VELOCITY')
+  const daily = getCount('DAILY_LIMIT_EXCEEDED')
+  const geo   = getCount('GEO_VELOCITY')
+  const max   = Math.max(vel, daily, geo, 1)
+
+  return (
+    <div className="page-wrap">
+      <button className="btn btn-ghost" onClick={load} style={{ marginBottom: 20 }}>
+        ↻ Refresh
+      </button>
+
+      {/* STAT CARDS */}
+      <div className="stat-grid">
+        <StatCard label="Total Flagged"  value={stats?.total}  sub="all time"              color="green" />
+        <StatCard label="High Velocity"  value={vel}           sub=">5 txns / 60s"         color="red"   />
+        <StatCard label="Daily Limit"    value={daily}         sub=">$10,000 / day"         color="amber" />
+        <StatCard label="Geo Velocity"   value={geo}           sub="location jump <2 min"   color="blue"  />
+      </div>
+
+      <div className="two-col">
+        {/* REASON BARS */}
+        <div className="card">
+          <div className="card-title"><span className="accent">◈</span> Flags by Reason</div>
+          {loading ? <div className="empty"><div className="empty-icon">◌</div>Loading...</div> : (
+            <>
+              <div className="reason-row">
+                <div className="reason-header">
+                  <span className="reason-name">HIGH_VELOCITY</span>
+                  <span className="reason-count" style={{ color: 'var(--danger)' }}>{vel}</span>
+                </div>
+                <div className="bar-track">
+                  <div className="bar-fill bar-velocity" style={{ width: `${(vel / max) * 100}%` }}/>
+                </div>
+              </div>
+              <div className="reason-row">
+                <div className="reason-header">
+                  <span className="reason-name">DAILY_LIMIT_EXCEEDED</span>
+                  <span className="reason-count" style={{ color: 'var(--warn)' }}>{daily}</span>
+                </div>
+                <div className="bar-track">
+                  <div className="bar-fill bar-daily" style={{ width: `${(daily / max) * 100}%` }}/>
+                </div>
+              </div>
+              <div className="reason-row">
+                <div className="reason-header">
+                  <span className="reason-name">GEO_VELOCITY</span>
+                  <span className="reason-count" style={{ color: 'var(--blue)' }}>{geo}</span>
+                </div>
+                <div className="bar-track">
+                  <div className="bar-fill bar-geo" style={{ width: `${(geo / max) * 100}%` }}/>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* TOP USERS */}
+        <div className="card">
+          <div className="card-title"><span className="accent">◈</span> Top Flagged Users</div>
+          {loading ? <div className="empty"><div className="empty-icon">◌</div>Loading...</div> : (
+            stats?.topUsers?.length
+              ? stats.topUsers.map(u => (
+                  <div className="user-row" key={u.userId}>
+                    <span className="user-id">{u.userId}</span>
+                    <div className="user-meta">
+                      <span className="badge badge-red">{u.count} flags</span>
+                      <span className="badge badge-amber">risk {parseFloat(u.maxRisk).toFixed(2)}</span>
+                    </div>
+                  </div>
+                ))
+              : <div className="empty"><div className="empty-icon">◌</div>No data — ingest transactions first</div>
+          )}
+        </div>
+      </div>
+
+      {/* RECENT TABLE */}
+      <div className="card">
+        <div className="card-title"><span className="accent">◈</span> Recent Flagged Transactions</div>
+        {loading
+          ? <div className="empty"><div className="empty-icon">◌</div>Loading...</div>
+          : <Table rows={recent} />
+        }
+      </div>
+    </div>
+  )
+}

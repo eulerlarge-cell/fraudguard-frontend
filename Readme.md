@@ -247,6 +247,6 @@ app.enableCors({
 | Item | Link |
 |------|------|
 | Frontend (Vercel) | https://fraud-detection-frontend.vercel.app |
-| Backend API (Render) | https://your-fraud-detection.onrender.com |
+| Backend API (Render) | https://pgl-nest.onrender.com/docs/ |
 | Frontend GitHub | https://github.com/ezekiel780/detection-frontend |
-| Backend GitHub | https://github.com/ezekiel780/fraud-detection |
+| Backend GitHub | https://github.com/ezekiel780/pgl-Nest |

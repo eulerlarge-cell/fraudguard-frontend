@@ -1,13 +1,13 @@
 import axios from 'axios'
-import { API_BASE } from '../common/constants/apiRoutes'
+
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
 const client = axios.create({
-  baseURL: API_BASE,
+  baseURL: BASE,
   timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 })
 
-// Response interceptor — unwrap data
 client.interceptors.response.use(
   res => res.data,
   err => {
@@ -17,4 +17,3 @@ client.interceptors.response.use(
 )
 
 export default client
-

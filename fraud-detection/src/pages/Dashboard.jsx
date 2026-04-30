@@ -14,8 +14,8 @@ export default function Dashboard() {
     setLoading(true)
     try {
       const [s, r] = await Promise.all([
-        client.get('/api/v1/fraud/stats'),
-        client.get('/api/v1/fraud/all?limit=10&page=1'),
+        client.get('/fraud/stats'),
+        client.get('/fraud/all?limit=10&page=1'),
       ])
       setStats(s)
       setRecent(r.data || [])

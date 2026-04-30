@@ -49,7 +49,7 @@ export default function LiveAnalyser() {
     setLoading(true)
     try {
       const body = { ...form, amount: parseFloat(form.amount) }
-      const r = await client.post('/api/v1/fraud/analyse', body)
+      const r = await client.post('/fraud/analyse', body)
       setResult(r)
       // Auto-increment txn ID for next run
       set('transactionId', `txn_${Date.now()}`)

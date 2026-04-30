@@ -15,7 +15,6 @@ export default function FraudChecker() {
     setPage(p)
 
     try {
-      // ✅ FIXED API CALL (no /v1, correct endpoint)
       const data = await client.get(
         `/fraud/analyse?userId=${encodeURIComponent(userId)}&page=${p}&limit=20`
       )

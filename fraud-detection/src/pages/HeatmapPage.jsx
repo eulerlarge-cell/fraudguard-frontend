@@ -7,7 +7,7 @@ export default function HeatmapPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    client.get('/api/v1/fraud/heatmap')
+    client.get('/fraud/heatmap')
       .then(setPoints)
       .catch(console.error)
       .finally(() => setLoading(false))

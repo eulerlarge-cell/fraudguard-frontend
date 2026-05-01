@@ -6,7 +6,7 @@ export default function Header() {
   const [ok, setOk]         = useState(false)
 
   useEffect(() => {
-    client.get('/health')
+    client.get('/fraud/stats')
       .then(d => {
         setStatus(`${d.status} · ${d.database} · ${d.kafka}`)
         setOk(true)

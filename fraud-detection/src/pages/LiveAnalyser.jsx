@@ -48,7 +48,22 @@ export default function LiveAnalyser() {
   async function analyse() {
     setLoading(true)
     try {
-      const body = { ...form, amount: parseFloat(form.amount) }
+      // Parse location string into lat/lng numbers
+      const locationParts = form.location.split(',')
+      const latitude  = parseFloat(locationParts[0])
+      const longitude = parseFloat(locationParts[1])
+
+      const body = {
+        transactionId: form.transactionId,
+        userId:        form.userId,
+        amount:        parseFloat(form.amount),
+        timestamp:     form.timestamp,
+        merchant:      form.merchant,
+        location:      form.location,
+        latitude,
+        longitude,
+      }
+
       const r = await client.post('/fraud/analyse', body)
       setResult(r)
       // Auto-increment txn ID for next run
@@ -78,10 +93,10 @@ export default function LiveAnalyser() {
 
         <div className="form-grid">
           {[
-            { label: 'Transaction ID', key: 'transactionId' },
-            { label: 'User ID',        key: 'userId'        },
-            { label: 'Amount ($)',     key: 'amount',       type: 'number' },
-            { label: 'Merchant',       key: 'merchant'      },
+            { label: 'Transaction ID',     key: 'transactionId' },
+            { label: 'User ID',            key: 'userId'        },
+            { label: 'Amount ($)',         key: 'amount',   type: 'number' },
+            { label: 'Merchant',           key: 'merchant'      },
             { label: 'Location (lat,lng)', key: 'location', placeholder: '6.5244,3.3792' },
             { label: 'Timestamp (ISO)',    key: 'timestamp' },
           ].map(f => (

@@ -25,8 +25,15 @@ client.interceptors.response.use(
   res => res.data,
   async error => {
     const originalRequest = error.config
-    if (error.response?.status === 401 && !originalRequest._retry) {
 
+    // ← ADD THIS — never retry auth or otp endpoints
+    if (originalRequest.url?.includes('/auth/') || originalRequest.url?.includes('/otp/')) {
+      return Promise.reject(new Error(
+        error.response?.data?.message || error.message || 'Request failed'
+      ))
+    }
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject })
@@ -43,7 +50,6 @@ client.interceptors.response.use(
         return client(originalRequest)
       } catch (refreshError) {
         processQueue(refreshError)
-        // Refresh failed — redirect to login
         window.location.href = '/login'
         return Promise.reject(refreshError)
       } finally {

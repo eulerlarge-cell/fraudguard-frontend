@@ -8,26 +8,36 @@ const client = axios.create({
 })
 
 let isRefreshing = false
-let failedQueue = []
+let failedQueue  = []
 
 const processQueue = (error) => {
   failedQueue.forEach(prom => {
-    if (error) {
-      prom.reject(error)
-    } else {
-      prom.resolve()
-    }
+    if (error) prom.reject(error)
+    else        prom.resolve()
   })
   failedQueue = []
 }
+
+// ✅ These endpoints never trigger the refresh/retry logic
+const NO_RETRY_URLS = [
+  '/auth/register',
+  '/auth/login',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/verify-reset-otp',
+  '/auth/reset-password',
+  '/otp/verify-registration',
+  '/otp/verify-login',
+  '/otp/resend',
+]
 
 client.interceptors.response.use(
   res => res.data,
   async error => {
     const originalRequest = error.config
+    const url = originalRequest.url || ''
 
-    // ← ADD THIS — never retry auth or otp endpoints
-    if (originalRequest.url?.includes('/auth/') || originalRequest.url?.includes('/otp/')) {
+    if (NO_RETRY_URLS.some(u => url.includes(u))) {
       return Promise.reject(new Error(
         error.response?.data?.message || error.message || 'Request failed'
       ))

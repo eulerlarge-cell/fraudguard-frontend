@@ -8,22 +8,20 @@ export default function VerifyOTP({ type = 'registration' }) {
   const location  = useLocation()
   const email     = location.state?.email || ''
 
-  const [otp, setOtp]           = useState(['', '', '', '', '', ''])
-  const [loading, setLoading]   = useState(false)
+  const [otp, setOtp]             = useState(['', '', '', '', '', ''])
+  const [loading, setLoading]     = useState(false)
   const [resending, setResending] = useState(false)
-  const [error, setError]       = useState('')
-  const [success, setSuccess]   = useState('')
+  const [error, setError]         = useState('')
+  const [success, setSuccess]     = useState('')
   const [countdown, setCountdown] = useState(60)
-  const inputRefs               = useRef([])
+  const inputRefs                 = useRef([])
 
-  // Countdown timer for resend
   useEffect(() => {
     if (countdown <= 0) return
     const timer = setTimeout(() => setCountdown(c => c - 1), 1000)
     return () => clearTimeout(timer)
   }, [countdown])
 
-  // Redirect if no email in state
   useEffect(() => {
     if (!email) {
       navigate(type === 'registration' ? '/register' : '/login')
@@ -31,19 +29,17 @@ export default function VerifyOTP({ type = 'registration' }) {
   }, [email, navigate, type])
 
   function handleChange(index, value) {
-    if (!/^\d*$/.test(value)) return 
+    if (!/^\d*$/.test(value)) return
     const newOtp = [...otp]
     newOtp[index] = value.slice(-1)
     setOtp(newOtp)
     setError('')
-
     if (value && index < 5) {
       inputRefs.current[index + 1]?.focus()
     }
   }
 
   function handleKeyDown(index, e) {
-    // Backspace — go back to previous input
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus()
     }
@@ -77,7 +73,7 @@ export default function VerifyOTP({ type = 'registration' }) {
         })
       } else {
         await verifyLogin(email, code)
-        navigate('/')  // go to dashboard
+        navigate('/')
       }
     } catch (err) {
       setError(err.message || 'Invalid OTP')
@@ -93,7 +89,9 @@ export default function VerifyOTP({ type = 'registration' }) {
     setError('')
     setSuccess('')
     try {
-      await resendOtp(email, type)
+      // ← FIX: map 'registration' to 'verify' for backend
+      const mappedType = type === 'registration' ? 'verify' : type
+      await resendOtp(email, mappedType)
       setSuccess('New OTP sent to your email')
       setCountdown(60)
       setOtp(['', '', '', '', '', ''])
@@ -163,7 +161,6 @@ export default function VerifyOTP({ type = 'registration' }) {
         {/* Card */}
         <div className="card" style={{ padding: '32px' }}>
 
-          {/* Error */}
           {error && (
             <div style={{
               background: 'rgba(255,69,96,.1)',
@@ -179,7 +176,6 @@ export default function VerifyOTP({ type = 'registration' }) {
             </div>
           )}
 
-          {/* Success */}
           {success && (
             <div style={{
               background: 'rgba(0,229,160,.1)',
@@ -196,7 +192,6 @@ export default function VerifyOTP({ type = 'registration' }) {
           )}
 
           <form onSubmit={handleSubmit}>
-            {/* OTP inputs */}
             <div style={{
               display: 'flex',
               gap: 10,
@@ -231,7 +226,6 @@ export default function VerifyOTP({ type = 'registration' }) {
               ))}
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               className="btn btn-primary"
@@ -245,7 +239,6 @@ export default function VerifyOTP({ type = 'registration' }) {
             </button>
           </form>
 
-          {/* Resend */}
           <div style={{
             textAlign: 'center',
             marginTop: 20,
@@ -271,7 +264,6 @@ export default function VerifyOTP({ type = 'registration' }) {
             }
           </div>
 
-          {/* Back link */}
           <div style={{
             textAlign: 'center',
             marginTop: 16,

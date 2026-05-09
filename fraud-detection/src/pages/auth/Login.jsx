@@ -22,7 +22,7 @@ export default function Login() {
 
     try {
       await login(form.email, form.password)
-      navigate('/verify-login', { state: { email: form.email } })
+      navigate('/dashboard') // ✅ FIXED: go straight to dashboard, no OTP step
     } catch (err) {
       setError(err.message || 'Login failed')
     } finally {

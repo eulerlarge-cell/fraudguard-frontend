@@ -1,15 +1,23 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import ProtectedRoute from './components/auth/ProtectedRoute'
 import Header from './components/Header'
 import Navbar from './components/Navbar'
-import Dashboard from './pages/Dashboard'
+import Dashboard    from './pages/Dashboard'
 import FraudChecker from './pages/FraudChecker'
 import LiveAnalyser from './pages/LiveAnalyser'
-import HeatmapPage from './pages/HeatmapPage'
-import Ingest from './pages/Ingest'
+import HeatmapPage  from './pages/HeatmapPage'
+import Ingest       from './pages/Ingest'
+import Login           from './pages/auth/Login'
+import Register        from './pages/auth/Register'
+import VerifyOTP       from './pages/auth/VerifyOTP'
+import ForgotPassword  from './pages/auth/ForgotPassword'
+import ResetPassword   from './pages/auth/ResetPassword'
+import Unauthorized    from './pages/auth/Unauthorized'
 import { getSocket } from './api/socket'
 
-export default function App() {
+function AppShell() {
   const [toasts, setToasts] = useState([])
 
   useEffect(() => {
@@ -18,23 +26,23 @@ export default function App() {
     socket.on('fraud.detected', (alert) => {
       const id = Date.now()
 
-      const reasonLabel = alert.reasons?.[0] === 'HIGH_VELOCITY' ? '⚡ High Velocity'
+      const reasonLabel =
+        alert.reasons?.[0] === 'HIGH_VELOCITY'        ? '⚡ High Velocity'
         : alert.reasons?.[0] === 'DAILY_LIMIT_EXCEEDED' ? '💰 Daily Limit'
-          : alert.reasons?.[0] === 'GEO_VELOCITY' ? '🌍 Geo Velocity'
-            : '🚨 Fraud'
+        : alert.reasons?.[0] === 'GEO_VELOCITY'         ? '🌍 Geo Velocity'
+        : '🚨 Fraud'
 
       setToasts((prev) => [
         ...prev,
         {
           id,
-          userId: alert.userId,
-          amount: alert.amount,
+          userId:     alert.userId,
+          amount:     alert.amount,
           reasonLabel,
-          riskScore: alert.riskScore,
+          riskScore:  alert.riskScore,
         },
       ])
 
-      // Auto-remove after 5 seconds
       setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id))
       }, 5000)
@@ -47,15 +55,54 @@ export default function App() {
 
   return (
     <>
-      <Header />
-      <Navbar />
-
       <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/checker" element={<FraudChecker />} />
-        <Route path="/analyser" element={<LiveAnalyser />} />
-        <Route path="/heatmap" element={<HeatmapPage />} />
-        <Route path="/ingest" element={<Ingest />} />
+        {/* ── Public auth routes ─────────────────────────────────── */}
+        <Route path="/login"    element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        <Route
+          path="/verify-registration"
+          element={<VerifyOTP type="registration" />}
+        />
+        <Route
+          path="/verify-login"
+          element={<VerifyOTP type="login" />}
+        />
+
+        <Route path="/forgot-password"  element={<ForgotPassword />} />
+        <Route path="/verify-reset-otp" element={<ResetPassword />} />
+        <Route path="/unauthorized"     element={<Unauthorized />} />
+
+        {/* ── Protected routes — any logged-in user ──────────────── */}
+        <Route
+          path="/*"
+          element={
+            <ProtectedRoute>
+              <>
+                <Header />
+                <Navbar />
+                <Routes>
+                  <Route path="/"         element={<Dashboard />}    />
+                  <Route path="/checker"  element={<FraudChecker />} />
+                  <Route path="/analyser" element={<LiveAnalyser />} />
+                  <Route path="/heatmap"  element={<HeatmapPage />}  />
+
+                  {/* Admin only */}
+                  <Route
+                    path="/ingest"
+                    element={
+                      <ProtectedRoute roles={['admin']}>
+                        <Ingest />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </>
+            </ProtectedRoute>
+          }
+        />
       </Routes>
 
       {/* TOAST NOTIFICATIONS */}
@@ -113,5 +160,13 @@ export default function App() {
         ))}
       </div>
     </>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppShell />
+    </AuthProvider>
   )
 }

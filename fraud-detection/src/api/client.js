@@ -18,7 +18,6 @@ const processQueue = (error) => {
   failedQueue = []
 }
 
-// ✅ These endpoints never trigger the refresh/retry logic
 const NO_RETRY_URLS = [
   '/auth/register',
   '/auth/login',
@@ -60,8 +59,7 @@ client.interceptors.response.use(
         return client(originalRequest)
       } catch (refreshError) {
         processQueue(refreshError)
-        window.location.href = '/login'
-        return Promise.reject(refreshError)
+        return Promise.reject(refreshError) // ✅ removed window.location.href
       } finally {
         isRefreshing = false
       }

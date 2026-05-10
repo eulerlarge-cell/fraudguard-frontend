@@ -22,8 +22,19 @@ export default function ProtectedRoute({ children, roles }) {
           borderRadius: '50%',
           animation: 'spin .7s linear infinite',
         }}/>
-        <span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--muted2)' }}>
-          Checking session...
+        <span style={{
+          fontFamily: 'var(--mono)',
+          fontSize: 13,
+          color: 'var(--muted2)',
+        }}>
+          Connecting to server...
+        </span>
+        <span style={{
+          fontFamily: 'var(--mono)',
+          fontSize: 11,
+          color: 'var(--muted)',
+        }}>
+          First load may take up to 30 seconds
         </span>
         <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
       </div>
@@ -33,10 +44,10 @@ export default function ProtectedRoute({ children, roles }) {
   if (!user) {
     return <Navigate to="/login" replace />
   }
+
   if (roles && !roles.includes(user.role)) {
     return <Navigate to="/unauthorized" replace />
   }
 
   return children
 }
-

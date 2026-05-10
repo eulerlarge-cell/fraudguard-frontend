@@ -19,26 +19,24 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    checkAuth()
+    // Safety timeout — stop spinner after 10 seconds if Render is slow
+    const timeout = setTimeout(() => setLoading(false), 10000)
+    checkAuth().finally(() => clearTimeout(timeout))
   }, [checkAuth])
 
   const register = async (name, email, password) => {
     await client.post('/auth/register', { name, email, password })
   }
 
-  // ✅ FIXED: removed otp and type — backend only expects { email, code }
   const verifyRegistration = async (email, code) => {
     await client.post('/otp/verify-registration', { email, code })
   }
 
-  // ✅ FIXED: login no longer needs verify-login step, JWT set directly
   const login = async (email, password) => {
     await client.post('/auth/login', { email, password })
     await checkAuth()
   }
 
-  // ✅ FIXED: removed — no longer needed, login issues JWT directly
-  // verifyLogin is kept for backwards compat but does nothing extra
   const verifyLogin = async (email, code) => {
     await client.post('/otp/verify-login', { email, code })
     await checkAuth()
@@ -57,18 +55,15 @@ export function AuthProvider({ children }) {
     await client.post('/auth/forgot-password', { email })
   }
 
-  // ✅ FIXED: backend expects { email, code } not { email, otp }
   const verifyResetOtp = async (email, code) => {
     const data = await client.post('/auth/verify-reset-otp', { email, code })
     return data.resetToken
   }
 
-  // ✅ FIXED: backend expects { resetToken, newPassword } not { resetToken, password }
   const resetPassword = async (resetToken, newPassword) => {
     await client.post('/auth/reset-password', { resetToken, newPassword })
   }
 
-  // ✅ FIXED: removed type mapping — just pass type directly
   const resendOtp = async (email, type) => {
     await client.post('/otp/resend', { email, type })
   }

@@ -2,11 +2,12 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 const links = [
-  { to: '/',         label: '⬡ Dashboard'     },
-  { to: '/checker',  label: '⊘ Fraud Checker'  },
-  { to: '/analyser', label: '⚡ Live Analyser'  },
-  { to: '/heatmap',  label: '⊕ Heatmap'        },
-  { to: '/ingest',   label: '⇪ Ingest', adminOnly: true },
+  { to: '/',         label: '⬡ Dashboard'                    },
+  { to: '/checker',  label: '⊘ Fraud Checker'                 },
+  { to: '/analyser', label: '⚡ Live Analyser'                 },
+  { to: '/heatmap',  label: '⊕ Heatmap'                       },
+  { to: '/ingest',   label: '⇪ Ingest',  adminOnly: true      },
+  { to: '/admin',    label: '👤 Admin',   adminOnly: true      }, // ✅ NEW
 ]
 
 const roleBadge = {
@@ -40,7 +41,6 @@ export default function Navbar() {
       {/* Left — nav links */}
       <div style={{ display: 'flex', gap: '2px' }}>
         {links
-          // hide Ingest tab from non-admins
           .filter(l => !l.adminOnly || isAdmin)
           .map(l => (
             <NavLink
@@ -76,8 +76,6 @@ export default function Navbar() {
           padding: '8px 0',
           flexShrink: 0,
         }}>
-
-          {/* User name */}
           <div style={{
             fontSize: 12,
             fontFamily: 'var(--mono)',
@@ -86,7 +84,6 @@ export default function Navbar() {
             {user.name || user.email}
           </div>
 
-          {/* Role badge */}
           <div style={{
             fontSize: 10,
             fontFamily: 'var(--mono)',
@@ -100,7 +97,6 @@ export default function Navbar() {
             {badge.label}
           </div>
 
-          {/* Logout button */}
           <button
             onClick={handleLogout}
             style={{

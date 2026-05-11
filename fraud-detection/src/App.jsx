@@ -9,6 +9,7 @@ import FraudChecker from './pages/FraudChecker'
 import LiveAnalyser from './pages/LiveAnalyser'
 import HeatmapPage  from './pages/HeatmapPage'
 import Ingest       from './pages/Ingest'
+import AdminPanel   from './pages/admin/AdminPanel'   // ✅ NEW
 import Login           from './pages/auth/Login'
 import Register        from './pages/auth/Register'
 import VerifyOTP       from './pages/auth/VerifyOTP'
@@ -27,7 +28,7 @@ function AppShell() {
       const id = Date.now()
 
       const reasonLabel =
-        alert.reasons?.[0] === 'HIGH_VELOCITY'        ? '⚡ High Velocity'
+        alert.reasons?.[0] === 'HIGH_VELOCITY'          ? '⚡ High Velocity'
         : alert.reasons?.[0] === 'DAILY_LIMIT_EXCEEDED' ? '💰 Daily Limit'
         : alert.reasons?.[0] === 'GEO_VELOCITY'         ? '🌍 Geo Velocity'
         : '🚨 Fraud'
@@ -59,21 +60,13 @@ function AppShell() {
         {/* ── Public auth routes ─────────────────────────────────── */}
         <Route path="/login"    element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/verify-registration" element={<VerifyOTP type="registration" />} />
+        <Route path="/verify-login"        element={<VerifyOTP type="login" />} />
+        <Route path="/forgot-password"     element={<ForgotPassword />} />
+        <Route path="/verify-reset-otp"    element={<ResetPassword />} />
+        <Route path="/unauthorized"        element={<Unauthorized />} />
 
-        <Route
-          path="/verify-registration"
-          element={<VerifyOTP type="registration" />}
-        />
-        <Route
-          path="/verify-login"
-          element={<VerifyOTP type="login" />}
-        />
-
-        <Route path="/forgot-password"  element={<ForgotPassword />} />
-        <Route path="/verify-reset-otp" element={<ResetPassword />} />
-        <Route path="/unauthorized"     element={<Unauthorized />} />
-
-        {/* ── Protected routes — any logged-in user ──────────────── */}
+        {/* ── Protected routes ───────────────────────────────────── */}
         <Route
           path="/*"
           element={
@@ -93,6 +86,16 @@ function AppShell() {
                     element={
                       <ProtectedRoute roles={['admin']}>
                         <Ingest />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* ✅ NEW — Admin panel */}
+                  <Route
+                    path="/admin"
+                    element={
+                      <ProtectedRoute roles={['admin']}>
+                        <AdminPanel />
                       </ProtectedRoute>
                     }
                   />

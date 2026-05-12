@@ -2,12 +2,38 @@ import { useState } from 'react'
 import Table from '../components/Table'
 import client from '../api/client'
 
+function exportCSV(data, filename = 'flagged-transactions.csv') {
+  if (!data.length) return
+
+  const headers = [
+    'transactionId', 'userId', 'amount', 'merchant',
+    'location', 'reason', 'riskScore', 'timestamp', 'flaggedAt',
+  ]
+
+  const rows = data.map(r =>
+    headers.map(h => {
+      const val = r[h] ?? ''
+      return `"${String(val).replace(/"/g, '""')}"`
+    }).join(',')
+  )
+
+  const csv  = [headers.join(','), ...rows].join('\n')
+  const blob = new Blob([csv], { type: 'text/csv' })
+  const url  = URL.createObjectURL(blob)
+  const a    = document.createElement('a')
+  a.href     = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export default function FraudChecker() {
-  const [userId, setUserId] = useState('')
-  const [reason, setReason] = useState('')
-  const [result, setResult] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [page, setPage] = useState(1)
+  const [userId, setUserId]       = useState('')
+  const [reason, setReason]       = useState('')
+  const [result, setResult]       = useState(null)
+  const [loading, setLoading]     = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [page, setPage]           = useState(1)
 
   async function search(p = 1) {
     if (!userId.trim()) return
@@ -16,14 +42,33 @@ export default function FraudChecker() {
 
     try {
       const data = await client.get(
-        `/fraud/analyse?userId=${encodeURIComponent(userId)}&page=${p}&limit=20`
+        `/fraud/check?userId=${encodeURIComponent(userId)}&page=${p}&limit=20`
       )
-
       setResult(data)
     } catch (e) {
       alert(e?.message || 'API unreachable')
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleExport() {
+    if (!userId.trim()) return
+    setExporting(true)
+    try {
+      const data = await client.get(
+        `/fraud/check?userId=${encodeURIComponent(userId)}&page=1&limit=500`
+      )
+      const rows = (data?.data || []).filter(r => !reason || r.reason === reason)
+      if (!rows.length) {
+        alert('No records to export')
+        return
+      }
+      exportCSV(rows, `fraud-${userId}-${Date.now()}.csv`)
+    } catch (e) {
+      alert(e?.message || 'Export failed')
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -64,14 +109,20 @@ export default function FraudChecker() {
             onClick={() => search(1)}
             disabled={loading}
           >
-            {loading ? (
-              <>
-                <span className="spinner" /> Searching...
-              </>
-            ) : (
-              'Search'
-            )}
+            {loading ? <><span className="spinner" /> Searching...</> : 'Search'}
           </button>
+
+          {/* ✅ NEW — Export button, only shows after a search */}
+          {result && (
+            <button
+              className="btn btn-ghost"
+              onClick={handleExport}
+              disabled={exporting}
+              style={{ whiteSpace: 'nowrap' }}
+            >
+              {exporting ? <><span className="spinner" /> Exporting...</> : '⬇ Export CSV'}
+            </button>
+          )}
         </div>
 
         {!result ? (
@@ -86,7 +137,6 @@ export default function FraudChecker() {
               <span className="badge badge-red">
                 {result.total} total flags
               </span>
-
               {(result.riskSummary?.reasons || []).map(s => (
                 <span className="badge badge-amber" key={s.reason}>
                   {s.reason}: {s.count}
@@ -109,7 +159,6 @@ export default function FraudChecker() {
                 <div className="pager-info">
                   Page {result.page} of {result.totalPages} · {result.total} records
                 </div>
-
                 <div className="pager-btns">
                   <button
                     className="btn btn-ghost"
@@ -118,7 +167,6 @@ export default function FraudChecker() {
                   >
                     ← Prev
                   </button>
-
                   <button
                     className="btn btn-ghost"
                     onClick={() => search(page + 1)}

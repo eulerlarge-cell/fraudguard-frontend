@@ -9,7 +9,9 @@ import FraudChecker from './pages/FraudChecker'
 import LiveAnalyser from './pages/LiveAnalyser'
 import HeatmapPage  from './pages/HeatmapPage'
 import Ingest       from './pages/Ingest'
-import AdminPanel   from './pages/admin/AdminPanel'   // ✅ NEW
+import AdminPanel   from './pages/admin/AdminPanel'
+import AuditLog     from './pages/admin/AuditLog'     // ✅ NEW
+import Profile      from './pages/Profile'
 import Login           from './pages/auth/Login'
 import Register        from './pages/auth/Register'
 import VerifyOTP       from './pages/auth/VerifyOTP'
@@ -79,6 +81,7 @@ function AppShell() {
                   <Route path="/checker"  element={<FraudChecker />} />
                   <Route path="/analyser" element={<LiveAnalyser />} />
                   <Route path="/heatmap"  element={<HeatmapPage />}  />
+                  <Route path="/profile"  element={<Profile />}      />
 
                   {/* Admin only */}
                   <Route
@@ -89,13 +92,20 @@ function AppShell() {
                       </ProtectedRoute>
                     }
                   />
-
-                  {/* ✅ NEW — Admin panel */}
                   <Route
                     path="/admin"
                     element={
                       <ProtectedRoute roles={['admin']}>
                         <AdminPanel />
+                      </ProtectedRoute>
+                    }
+                  />
+                  {/* ✅ NEW */}
+                  <Route
+                    path="/audit"
+                    element={
+                      <ProtectedRoute roles={['admin']}>
+                        <AuditLog />
                       </ProtectedRoute>
                     }
                   />
@@ -142,7 +152,7 @@ function AppShell() {
               marginBottom: 6,
             }}>
               <span style={{ color: 'var(--danger)', fontWeight: 700 }}>
-                🚨 FRAUD DETECTED
+                Fraud Alert
               </span>
               <span style={{ color: 'var(--muted)', fontSize: 10 }}>
                 risk {(t.riskScore || 0).toFixed(2)}

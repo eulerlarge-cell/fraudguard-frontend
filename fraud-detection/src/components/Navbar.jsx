@@ -2,12 +2,13 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 const links = [
-  { to: '/',         label: '⬡ Dashboard'                    },
-  { to: '/checker',  label: '⊘ Fraud Checker'                 },
-  { to: '/analyser', label: '⚡ Live Analyser'                 },
-  { to: '/heatmap',  label: '⊕ Heatmap'                       },
-  { to: '/ingest',   label: '⇪ Ingest',  adminOnly: true      },
-  { to: '/admin',    label: '👤 Admin',   adminOnly: true      }, // ✅ NEW
+  { to: '/',         label: '⬡ Dashboard'                      },
+  { to: '/checker',  label: '⊘ Fraud Checker'                   },
+  { to: '/analyser', label: '⚡ Live Analyser'                   },
+  { to: '/heatmap',  label: '⊕ Heatmap'                         },
+  { to: '/ingest',   label: '⇪ Ingest',    adminOnly: true      },
+  { to: '/admin',    label: '👤 Admin',     adminOnly: true      },
+  { to: '/audit',    label: '📋 Audit Log', adminOnly: true      },
 ]
 
 const roleBadge = {
@@ -76,11 +77,18 @@ export default function Navbar() {
           padding: '8px 0',
           flexShrink: 0,
         }}>
-          <div style={{
-            fontSize: 12,
-            fontFamily: 'var(--mono)',
-            color: 'var(--muted2)',
-          }}>
+          <div
+            onClick={() => navigate('/profile')}
+            style={{
+              fontSize: 12,
+              fontFamily: 'var(--mono)',
+              color: 'var(--muted2)',
+              cursor: 'pointer',
+              transition: 'color .2s',
+            }}
+            onMouseEnter={e => e.target.style.color = 'var(--accent)'}
+            onMouseLeave={e => e.target.style.color = 'var(--muted2)'}
+          >
             {user.name || user.email}
           </div>
 

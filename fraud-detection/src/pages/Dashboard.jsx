@@ -9,6 +9,7 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null)
   const [recent, setRecent] = useState([])
   const [loading, setLoading] = useState(true)
+  const [exporting, setExporting] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -46,6 +47,35 @@ export default function Dashboard() {
     return parseInt(stats.byReason.find((b) => b.reason === reason)?.count || 0)
   }
 
+  const exportAll = async () => {
+    setExporting(true)
+    try {
+      const data = await client.get('/fraud/all?limit=500&page=1')
+      const rows = data.data || []
+      if (!rows.length) { alert('No records to export'); return }
+
+      const headers = [
+        'transactionId', 'userId', 'amount', 'merchant',
+        'location', 'reason', 'riskScore', 'flaggedAt',
+      ]
+      const csvRows = rows.map(r =>
+        headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',')
+      )
+      const csv = [headers.join(','), ...csvRows].join('\n')
+      const blob = new Blob([csv], { type: 'text/csv' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `fraud-all-${Date.now()}.csv`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      alert(e.message)
+    } finally {
+      setExporting(false)
+    }
+  }
+
   const vel = getCount('HIGH_VELOCITY')
   const daily = getCount('DAILY_LIMIT_EXCEEDED')
   const geo = getCount('GEO_VELOCITY')
@@ -53,9 +83,14 @@ export default function Dashboard() {
 
   return (
     <div className="page-wrap">
-      <button className="btn btn-ghost" onClick={load} style={{ marginBottom: 20 }}>
-        ↻ Refresh
-      </button>
+      <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
+        <button className="btn btn-ghost" onClick={load}>
+          ↻ Refresh
+        </button>
+        <button className="btn btn-ghost" onClick={exportAll} disabled={exporting}>
+          {exporting ? '⏳ Exporting...' : '⬇ Export All CSV'}
+        </button>
+      </div>
 
       {/* STAT CARDS */}
       <div className="stat-grid">

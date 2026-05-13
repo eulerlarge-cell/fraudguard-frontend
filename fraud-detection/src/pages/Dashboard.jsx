@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import StatCard from '../components/StatCard'
 import Table from '../components/Table'
 import LiveFeed from '../components/LiveFeed'
+import FraudTrendsChart from '../components/FraudTrendsChart'
 import client from '../api/client'
 import { getSocket } from '../api/socket'
 
@@ -161,6 +162,7 @@ export default function Dashboard() {
           }
         </div>
       </div>
+      <FraudTrendsChart />
 
       {/* LIVE FEED */}
       <LiveFeed />

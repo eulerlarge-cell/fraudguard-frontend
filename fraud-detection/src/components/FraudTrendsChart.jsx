@@ -60,37 +60,11 @@ export default function FraudTrendsChart() {
   async function fetchTrends() {
     setLoading(true)
     try {
-      const days  = range === '7d' ? 7 : range === '14d' ? 14 : 30
-      const limit = days * 100
-      const res   = await client.get(`/fraud/all?limit=${limit}&page=1`)
-      const rows  = res.data || []
-
-      // Build empty days array
-      const template = Array.from({ length: days }, (_, i) => {
-        const d = new Date()
-        d.setDate(d.getDate() - (days - 1 - i))
-        return {
-          date:  d.toISOString().split('T')[0],
-          label: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
-          HIGH_VELOCITY:        0,
-          DAILY_LIMIT_EXCEEDED: 0,
-          GEO_VELOCITY:         0,
-          total:                0,
-        }
-      })
-
-      // Group rows by date and reason
-      rows.forEach(row => {
-        const date = new Date(row.flaggedAt).toISOString().split('T')[0]
-        const day  = template.find(d => d.date === date)
-        if (!day) return
-        if (row.reason === 'HIGH_VELOCITY')        day.HIGH_VELOCITY        += 1
-        if (row.reason === 'DAILY_LIMIT_EXCEEDED') day.DAILY_LIMIT_EXCEEDED += 1
-        if (row.reason === 'GEO_VELOCITY')         day.GEO_VELOCITY         += 1
-        day.total += 1
-      })
-
-      setData(template)
+      const days = range === '7d' ? 7 : range === '14d' ? 14 : 30
+      // FIX: use .data to unwrap axios response; the old impl used /fraud/all
+      // and manually grouped rows — now delegated to the /fraud/trends endpoint
+      const res = await client.get(`/fraud/trends?days=${days}`)
+      setData(res.data)
     } catch (e) {
       console.error(e)
     } finally {

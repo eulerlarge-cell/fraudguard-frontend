@@ -8,7 +8,47 @@ function reasonBadge(r) {
   return <span className={`badge ${b.cls}`}>{b.label}</span>
 }
 
-export default function Table({ rows }) {
+function SkeletonRow() {
+  return (
+    <tr>
+      {[140, 100, 70, 90, 80, 110, 120].map((w, i) => (
+        <td key={i}>
+          <div style={{
+            height: 12, width: w,
+            background: 'var(--surface2)',
+            borderRadius: 4,
+            animation: 'shimmer 1.4s infinite',
+          }}/>
+        </td>
+      ))}
+    </tr>
+  )
+}
+
+export default function Table({ rows, loading }) {
+  if (loading) {
+    return (
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Txn ID</th>
+              <th>User</th>
+              <th>Amount</th>
+              <th>Reason</th>
+              <th>Risk</th>
+              <th>Merchant</th>
+              <th>Flagged At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+
   if (!rows || rows.length === 0) {
     return (
       <div className="empty">

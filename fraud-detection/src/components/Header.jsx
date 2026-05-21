@@ -95,7 +95,7 @@ export default function Header() {
       alignItems: 'center',
       justifyContent: 'space-between',
       padding: '14px 28px',
-      background: 'rgba(8,12,16,.92)',
+      background: 'rgba(15,10,30,.92)',
       backdropFilter: 'blur(16px)',
       borderBottom: '1px solid var(--border)',
     }}>
@@ -104,12 +104,12 @@ export default function Header() {
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <div style={{
           width: 34, height: 34,
-          background: 'var(--accent)',
+          background: 'linear-gradient(135deg, var(--purple), var(--blue))',
           borderRadius: '8px',
           display: 'grid', placeItems: 'center',
         }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-               stroke="#000" strokeWidth="2.5" strokeLinecap="round">
+               stroke="#fff" strokeWidth="2.5" strokeLinecap="round">
             <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z"/>
             <polyline points="9 12 11 14 15 10"/>
           </svg>

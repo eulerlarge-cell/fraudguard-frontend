@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import Header from './components/Header'
 import Navbar from './components/Navbar'
+import ColorSwipeCarousel from './components/ColorSwipeCarousel'
 import Dashboard    from './pages/Dashboard'
 import FraudChecker from './pages/FraudChecker'
 import LiveAnalyser from './pages/LiveAnalyser'
@@ -84,6 +85,9 @@ function AppShell() {
               <>
                 <Header />
                 <Navbar />
+                <div className="app-swipe-strip">
+                  <ColorSwipeCarousel compact />
+                </div>
                 <Routes>
                   <Route path="/"         element={<Dashboard />}    />
                   <Route path="/checker"  element={<FraudChecker />} />

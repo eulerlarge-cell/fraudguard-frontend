@@ -13,9 +13,9 @@ const links = [
 ]
 
 const roleBadge = {
-  admin:   { label: 'ADMIN',   color: 'var(--danger)' },
-  analyst: { label: 'ANALYST', color: 'var(--warn)'   },
-  viewer:  { label: 'VIEWER',  color: 'var(--blue)'   },
+  admin:   { label: 'ADMIN',   color: 'var(--red)' },
+  analyst: { label: 'ANALYST', color: 'var(--yellow)' },
+  viewer:  { label: 'VIEWER',  color: 'var(--blue)' },
 }
 
 export default function Navbar() {
@@ -87,9 +87,9 @@ export default function Navbar() {
               fontWeight: 700,
               padding: '3px 8px',
               borderRadius: 4,
-              background: 'rgba(0,229,160,.15)',
-              color: 'var(--accent)',
-              border: '1px solid rgba(0,229,160,.3)',
+              background: 'rgba(124,58,237,.2)',
+              color: 'var(--purple)',
+              border: '1px solid rgba(124,58,237,.4)',
             }}>
               PRO
             </div>

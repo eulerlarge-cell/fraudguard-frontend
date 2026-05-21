@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import AuthLayout from '../../components/AuthLayout'
 
 export default function Register() {
   const { register } = useAuth()
@@ -42,28 +43,21 @@ export default function Register() {
   }
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'var(--bg)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '20px',
-    }}>
+    <AuthLayout>
       <div style={{ width: '100%', maxWidth: '420px' }}>
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <div style={{
             width: 48, height: 48,
-            background: 'var(--accent)',
+            background: 'linear-gradient(135deg, var(--purple), var(--blue))',
             borderRadius: 12,
             display: 'inline-grid',
             placeItems: 'center',
             marginBottom: 16,
           }}>
             <svg width="24" height="24" viewBox="0 0 24 24"
-                 fill="none" stroke="#000" strokeWidth="2.5" strokeLinecap="round">
+                 fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round">
               <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z"/>
               <polyline points="9 12 11 14 15 10"/>
             </svg>
@@ -183,6 +177,6 @@ export default function Register() {
           </div>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   )
 }

@@ -9,6 +9,7 @@ const links = [
   { to: '/ingest',   label: '⇪ Ingest',    adminOnly: true      },
   { to: '/admin',    label: '👤 Admin',     adminOnly: true      },
   { to: '/audit',    label: '📋 Audit Log', adminOnly: true      },
+  { to: '/pricing',  label: '⭐ Pricing'                         },
 ]
 
 const roleBadge = {
@@ -18,7 +19,7 @@ const roleBadge = {
 }
 
 export default function Navbar() {
-  const { user, logout, isAdmin } = useAuth()
+  const { user, logout, isAdmin, isPro } = useAuth() 
   const navigate = useNavigate()
 
   const badge = roleBadge[user?.role] || roleBadge.viewer
@@ -77,6 +78,23 @@ export default function Navbar() {
           padding: '8px 0',
           flexShrink: 0,
         }}>
+
+          {/* ✅ NEW — Pro badge */}
+          {isPro && (
+            <div style={{
+              fontSize: 10,
+              fontFamily: 'var(--mono)',
+              fontWeight: 700,
+              padding: '3px 8px',
+              borderRadius: 4,
+              background: 'rgba(0,229,160,.15)',
+              color: 'var(--accent)',
+              border: '1px solid rgba(0,229,160,.3)',
+            }}>
+              PRO
+            </div>
+          )}
+
           <div
             onClick={() => navigate('/profile')}
             style={{

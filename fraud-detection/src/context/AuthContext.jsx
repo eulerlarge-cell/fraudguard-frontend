@@ -19,7 +19,6 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    // Safety timeout — stop spinner after 10 seconds if Render is slow
     const timeout = setTimeout(() => setLoading(false), 10000)
     checkAuth().finally(() => clearTimeout(timeout))
   }, [checkAuth])
@@ -68,9 +67,28 @@ export function AuthProvider({ children }) {
     await client.post('/otp/resend', { email, type })
   }
 
+  const initiatePayment = async (plan) => {
+    const data = await client.post('/payments/initiate', {
+      email: user.email,
+      plan,
+    })
+    return data // { authorizationUrl, reference }
+  }
+
+  const verifyPayment = async (reference) => {
+    const data = await client.post('/payments/verify', { reference })
+    await checkAuth() // refresh user to get updated plan
+    return data
+  }
+
+  const getMyPayments = async () => {
+    return client.get('/payments/my')
+  }
+
   const isAdmin   = user?.role === 'admin'
   const isAnalyst = user?.role === 'analyst'
   const isViewer  = user?.role === 'viewer'
+  const isPro     = user?.plan === 'pro' 
 
   return (
     <AuthContext.Provider value={{
@@ -79,6 +97,7 @@ export function AuthProvider({ children }) {
       isAdmin,
       isAnalyst,
       isViewer,
+      isPro,             
       register,
       verifyRegistration,
       login,
@@ -89,6 +108,9 @@ export function AuthProvider({ children }) {
       resetPassword,
       resendOtp,
       checkAuth,
+      initiatePayment,  
+      verifyPayment,     
+      getMyPayments,      
     }}>
       {children}
     </AuthContext.Provider>
@@ -100,3 +122,4 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
   return ctx
 }
+

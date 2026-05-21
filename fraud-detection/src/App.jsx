@@ -10,8 +10,10 @@ import LiveAnalyser from './pages/LiveAnalyser'
 import HeatmapPage  from './pages/HeatmapPage'
 import Ingest       from './pages/Ingest'
 import AdminPanel   from './pages/admin/AdminPanel'
-import AuditLog     from './pages/admin/AuditLog'     // ✅ NEW
+import AuditLog     from './pages/admin/AuditLog'
 import Profile      from './pages/Profile'
+import Pricing          from './pages/Pricing'          
+import PaymentCallback  from './pages/PaymentCallback'     
 import Login           from './pages/auth/Login'
 import Register        from './pages/auth/Register'
 import VerifyOTP       from './pages/auth/VerifyOTP'
@@ -68,6 +70,12 @@ function AppShell() {
         <Route path="/verify-reset-otp"    element={<ResetPassword />} />
         <Route path="/unauthorized"        element={<Unauthorized />} />
 
+        {/*  NEW — Public pricing page */}
+        <Route path="/pricing" element={<Pricing />} />
+
+        {/*  NEW — Payment callback — public so Paystack can redirect here */}
+        <Route path="/payment/callback" element={<PaymentCallback />} />
+
         {/* ── Protected routes ───────────────────────────────────── */}
         <Route
           path="/*"
@@ -100,7 +108,6 @@ function AppShell() {
                       </ProtectedRoute>
                     }
                   />
-                  {/* ✅ NEW */}
                   <Route
                     path="/audit"
                     element={
